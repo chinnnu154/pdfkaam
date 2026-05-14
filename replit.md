@@ -1,10 +1,11 @@
-# [Project name]
+# PDFKaam
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+India's most user-friendly PDF tool — a SaaS web app for editing, converting, merging, and compressing PDFs with tiered tools, ad-gated downloads, and UPI payments.
 
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/pdfkaam run dev` — run the frontend
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,6 +15,7 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS, shadcn/ui, framer-motion, react-dropzone, wouter
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,23 +24,36 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contract (source of truth)
+- `lib/db/src/schema/` — DB tables: sessions, tasks, users
+- `artifacts/api-server/src/routes/` — sessions, tools, tasks, dashboard, health
+- `artifacts/pdfkaam/src/pages/` — Home, Tools, ToolDetail, Login, SignUp, Dashboard, Pricing
+- `artifacts/pdfkaam/src/components/` — Header, Footer, Layout, UploadZone, ToolCard, DownloadModal, SessionWarning
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Tools are statically defined in `routes/tools.ts` (no DB table for now) — 25 tools across basic/mid/ai tiers
+- Anonymous sessions use UUID stored in localStorage; session is created/cleaned via API
+- Task processing is simulated with a 3-second setTimeout completing tasks (real PDF processing would use a queue)
+- Basic tier tools auto-unlock; mid/ai require ad watching or ₹29 payment
+- Download modal handles ad countdown state machine (ad 1 of N, circular timer, etc.)
+- Language selector stores preference in localStorage; UI translations are in-component
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- 25 PDF tools across 3 tiers: Basic (free), Mid (1 ad or ₹29), AI (3 ads or ₹29)
+- Anonymous sessions with automatic file cleanup on page leave
+- Download modal with ad-watching flow and Razorpay payment option
+- Dashboard for logged-in users with task history and wallet balance
+- Pricing page with Pay Per Task, Monthly Pro (₹199), and Lifetime (₹999) plans
+- Indian language selector (10 languages)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run codegen after changing `openapi.yaml`: `pnpm --filter @workspace/api-spec run codegen`
+- Always run DB push after schema changes: `pnpm --filter @workspace/db run push`
+- For real payment integration: add `NEXT_PUBLIC_RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` env vars
+- For AI tools: add `OPENROUTER_API_KEY` env var
 
 ## Pointers
 

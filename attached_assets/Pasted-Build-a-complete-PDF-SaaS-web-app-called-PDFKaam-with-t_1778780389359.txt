@@ -1,0 +1,277 @@
+Build a complete PDF SaaS web app called "PDFKaam" with the 
+following specifications:
+
+TECH STACK:
+- Next.js 14 with App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui components
+- lucide-react for icons
+- framer-motion for animations
+- react-dropzone for file uploads
+- pdf-lib for PDF manipulation
+- sonner for toast notifications
+
+BRAND:
+- Name: PDFKaam
+- Logo: 📄 icon + "PDF" in black + "Kaam" in orange
+- Primary color: orange (#f97316)
+- Secondary: white and gray
+- Font: Inter (clean, professional)
+
+ANONYMOUS USER WARNING SYSTEM:
+When a non-logged-in user visits:
+1. Show a dismissible yellow banner at very top:
+   "⚠️ You are browsing as a guest. Files you process will be 
+   permanently deleted when you leave this page. 
+   [Sign Up Free to Save Files] [Continue as Guest]"
+2. Store a flag in localStorage: "warned_about_data_deletion"
+3. When user tries to close tab or navigate away 
+   (beforeunload event), show browser warning:
+   "Your processed files will be deleted if you leave. 
+   Sign up free to save them."
+4. On actual page unload: call API to delete their session data
+
+LANGUAGE SYSTEM:
+- Default: English (always opens in English)
+- Language selector dropdown in header (flag + language name)
+- Indian languages only:
+  🇮🇳 हिंदी (Hindi) - hi
+  🇮🇳 বাংলা (Bengali) - bn
+  🇮🇳 తెలుగు (Telugu) - te
+  🇮🇳 मराठी (Marathi) - mr
+  🇮🇳 தமிழ் (Tamil) - ta
+  🇮🇳 ગુજરાતી (Gujarati) - gu
+  🇮🇳 ಕನ್ನಡ (Kannada) - kn
+  🇮🇳 മലയാളം (Malayalam) - ml
+  🇮🇳 ਪੰਜਾਬੀ (Punjabi) - pa
+  🇮🇳 ଓଡ଼ିଆ (Odia) - or
+- Save choice to localStorage
+- Translate UI text (not PDF content) to chosen language
+
+HEADER:
+- Logo left side
+- Nav links: Tools | Pricing | (Dashboard if logged in)
+- Right side: Language selector | Login | Sign Up button
+- Sticky, white background, subtle border bottom
+- Mobile: hamburger menu
+
+FOOTER:
+- Logo and tagline: "India's most user-friendly PDF tool"
+- Links: Tools | Pricing | Privacy Policy | Terms | Contact
+- "Made with ❤️ in India" 
+- Copyright
+
+HOME PAGE (/):
+Section 1 - Hero:
+  - Headline: "All-in-One PDF Tool — Free for India"
+  - Subheadline: "Edit, convert, merge, compress PDFs instantly. 
+    No signup needed. Basic tools always free."
+  - Trust badges row: 
+    "✅ No signup required" | "✅ Files deleted in 1 hour" | 
+    "✅ Made for India" | "✅ UPI Payments"
+  - Large file drop zone: 
+    "Drop your PDF here or click to upload"
+    "Supports PDF, Images, Word, Excel — up to 50MB"
+  - Below dropzone: quick tool pills:
+    [Merge] [Split] [Compress] [PDF→Word] [Chat with PDF]
+
+Section 2 - Ad Banner (Google AdSense slot):
+  - Full width banner ad
+  - 728x90 leaderboard on desktop
+  - 320x100 on mobile
+
+Section 3 - Basic Tools (Always Free):
+  - Section header: "Always Free Tools" with green badge "FREE"
+  - Grid of tool cards (9 tools)
+  - Each card: icon, name, "Free" badge, hover animation
+
+Section 4 - Ad Banner:
+  - Another AdSense banner between sections
+
+Section 5 - Mid Level Tools:
+  - Section header: "Conversion & Editing" with blue badge 
+    "Watch 1 Ad or ₹29"
+  - Grid of tool cards (10 tools)
+
+Section 6 - AI Tools:
+  - Section header: "AI-Powered Tools" with purple badge 
+    "Watch 3 Ads or ₹29"
+  - Purple gradient background for section
+  - Grid of tool cards (6 tools)
+  - "Powered by AI" label
+
+Section 7 - How It Works:
+  4 steps with icons and connecting arrows:
+  1. 📤 Upload your file
+  2. ⚡ We process it instantly  
+  3. 🎬 Watch a quick ad (or pay ₹29)
+  4. ⬇️ Download your file
+
+Section 8 - Ad Banner
+
+Section 9 - Pricing:
+  3 cards:
+  1. Pay Per Task: "₹29 per task" - No subscription, UPI accepted
+  2. Monthly Pro (highlighted): "₹199/month" - No ads, unlimited
+  3. Lifetime: "₹999 once" - Pay once, use forever
+
+Section 10 - Trust/Stats section:
+  - "50,000+ PDFs processed" (fake initial number for trust)
+  - "100% Secure — files auto-deleted"
+  - "No hidden charges"
+  - "Works on all devices"
+
+Section 11 - Ad Banner (above footer)
+
+TOOLS GRID PAGE (/tools):
+- Search bar to filter tools
+- Filter tabs: All | Free | Mid | AI
+- Full grid of all 25 tools
+- Each card shows: icon, name, tier badge, description
+- Ad banner in sidebar on desktop
+
+INDIVIDUAL TOOL PAGES:
+Each tool page has:
+- Breadcrumb: Home > Tools > [Tool Name]
+- Tool title and description
+- Left side (main): Upload area + tool-specific options
+- Right side: Ad banner (desktop only, not mobile)
+- Processing state with progress bar
+- After processing: DownloadModal opens automatically
+
+TOOLS LIST:
+
+BASIC (Free, no ads):
+1. Merge PDF - merge_pdf
+2. Split PDF - split_pdf  
+3. Compress PDF - compress_pdf
+4. Rotate PDF - rotate_pdf
+5. Images to PDF - images_to_pdf
+6. PDF to Images - pdf_to_images
+7. Add Watermark - add_watermark
+8. Add Page Numbers - add_page_numbers
+9. Reorder Pages - reorder_pages
+
+MID (1 ad or ₹29):
+10. PDF to Word - pdf_to_word
+11. Word to PDF - word_to_pdf
+12. PDF to Excel - pdf_to_excel
+13. Excel to PDF - excel_to_pdf
+14. PDF to PPT - pdf_to_ppt
+15. Unlock PDF - unlock_pdf
+16. Protect PDF - protect_pdf
+17. Sign PDF - sign_pdf
+18. Edit PDF Text - edit_pdf
+19. Fill PDF Forms - fill_forms
+
+AI (3 ads or ₹29):
+20. Chat with PDF - chat_pdf
+21. Summarize PDF - summarize_pdf
+22. Translate PDF - translate_pdf
+23. AI OCR - ai_ocr
+24. Extract Data - extract_data
+25. Compare PDFs - compare_pdfs
+
+DOWNLOAD MODAL (most critical component):
+Triggered after any mid or AI task completes.
+Full-screen overlay, centered card.
+
+Header: Green checkmark + "Your file is ready! 🎉"
+Filename displayed below.
+
+FOR MID TASKS (1 ad):
+Option 1 (top, green):
+  "🎬 Watch 1 short ad — Download FREE"
+  Subtitle: "20 seconds • No signup required"
+  Badge: "FREE"
+  
+Option 2 (below, orange):
+  "⚡ Skip ad — Download Instantly"  
+  Subtitle: "Via UPI, Card, or Net Banking"
+  Badge: "₹29"
+
+Divider: "— want to never see ads? —"
+
+Option 3 (subtle gray card):
+  "Get unlimited access — No ads ever"
+  Two buttons: [₹199/month] [₹999 Lifetime]
+
+FOR AI TASKS (3 ads):
+Same but Option 1 says:
+  "🎬 Watch 3 short ads — Download FREE"
+  "3 × 20 seconds • Ad 1 of 3 will play first"
+
+AD PLAYING STATE:
+When user clicks watch ad:
+- Modal changes to show:
+  - "Ad X of Y" progress indicator (dots)
+  - Gray rectangle placeholder labeled "Advertisement"
+  - Circular countdown timer (20 seconds)
+  - Cannot skip, cannot close modal
+  - Progress bar filling up
+  - After ad: if more ads needed: "Great! X more ad(s) to go"
+    with "Watch Next Ad" button
+  - After all ads: "🎉 All done!" → auto-download starts
+
+PAYMENT STATE:
+When user clicks pay:
+- Razorpay checkout opens
+- After payment success: auto-download starts
+- If payment cancelled: return to options
+
+TRUST FOOTER in modal:
+"🔒 Your file deletes automatically in 1 hour"
+"🚫 We never read or share your documents"
+
+SIGN UP PAGE (/signup):
+- Simple form: Name, Email, Password
+- Or "Continue with Google" button
+- Benefits listed: save history, more free tasks, re-download files
+- "Already have account? Login"
+
+LOGIN PAGE (/login):  
+- Email + Password
+- Or Google
+- "Forgot password" link
+
+DASHBOARD (/dashboard) - logged in only:
+- Welcome: "Hello, [Name] 👋"
+- Wallet balance card with "Recharge" button
+- Subscription status
+- Recent tasks table (tool, date, status, re-download)
+- NO ADS on dashboard
+- Stats: tasks done this month, money saved
+
+PRICING PAGE (/pricing):
+- Full pricing breakdown
+- Comparison table
+- FAQ section
+
+SESSION MANAGEMENT:
+- Anonymous users: generate UUID, store in localStorage
+- Pass session_id with every API request
+- On page unload (beforeunload): 
+  POST to /api/session/cleanup with session_id
+- This deletes all files and records for that session
+
+AD PLACEMENT RULES:
+- Anonymous + free-plan users: see display ads on pages
+- Subscribers: no ads anywhere
+- Mid/AI downloads: must watch video ads (or pay)
+- Use data-ad-client and data-ad-slot placeholders
+  (we will fill in real IDs from AdSense later)
+  
+ENVIRONMENT VARIABLES NEEDED:
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY  
+SUPABASE_SERVICE_KEY
+OPENROUTER_API_KEY
+NEXT_PUBLIC_RAZORPAY_KEY_ID
+RAZORPAY_KEY_SECRET
+NEXT_PUBLIC_ADSENSE_ID
+NEXT_PUBLIC_GA_ID
+NEXT_PUBLIC_APP_URL
+
+Make everything look professional and polished.
+Mobile-first design. Fast loading. Clean animations.

@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PDFKaam API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sessions
+    description: Anonymous session management
+  - name: tools
+    description: PDF tool metadata
+  - name: tasks
+    description: File processing tasks
+  - name: users
+    description: User profile and dashboard
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,215 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /session:
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create anonymous session
+      description: Creates or retrieves an anonymous session for a guest user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "200":
+          description: Session created or retrieved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /session/{sessionId}:
+    delete:
+      operationId: cleanupSession
+      tags: [sessions]
+      summary: Cleanup session data
+      description: Deletes all files and records for a session (called on page unload)
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session cleaned up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /tools:
+    get:
+      operationId: listTools
+      tags: [tools]
+      summary: List all PDF tools
+      description: Returns metadata for all available PDF tools grouped by tier
+      responses:
+        "200":
+          description: Tools list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tool"
+
+  /tools/{toolId}:
+    get:
+      operationId: getTool
+      tags: [tools]
+      summary: Get a single tool's metadata
+      parameters:
+        - name: toolId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tool metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tool"
+        "404":
+          description: Tool not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List tasks for current user or session
+      parameters:
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Tasks list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Start a file processing task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{taskId}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get task status and result
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tasks/{taskId}/unlock:
+    post:
+      operationId: unlockTask
+      tags: [tasks]
+      summary: Unlock a task download (after ad or payment)
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnlockInput"
+      responses:
+        "200":
+          description: Task unlocked with download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnlockResult"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [users]
+      summary: Get dashboard stats for logged-in user
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [users]
+      summary: Get global platform stats (public)
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +252,224 @@ components:
       required:
         - status
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SessionInput:
+      type: object
+      properties:
+        sessionId:
+          type: string
+      required:
+        - sessionId
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        tasksCount:
+          type: integer
+      required:
+        - id
+        - createdAt
+        - expiresAt
+        - tasksCount
+
+    Tool:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        tier:
+          type: string
+          enum: [basic, mid, ai]
+        icon:
+          type: string
+        acceptedFormats:
+          type: array
+          items:
+            type: string
+        outputFormat:
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - tier
+        - icon
+        - acceptedFormats
+        - outputFormat
+
+    TaskInput:
+      type: object
+      properties:
+        toolId:
+          type: string
+        sessionId:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+      required:
+        - toolId
+        - sessionId
+        - fileName
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        toolId:
+          type: string
+        toolName:
+          type: string
+        sessionId:
+          type: string
+        userId:
+          type: ["string", "null"]
+        fileName:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        tier:
+          type: string
+          enum: [basic, mid, ai]
+        unlocked:
+          type: boolean
+        downloadUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - toolId
+        - toolName
+        - sessionId
+        - fileName
+        - status
+        - tier
+        - unlocked
+        - createdAt
+
+    UnlockInput:
+      type: object
+      properties:
+        method:
+          type: string
+          enum: [ad, payment]
+        paymentId:
+          type: ["string", "null"]
+      required:
+        - method
+
+    UnlockResult:
+      type: object
+      properties:
+        unlocked:
+          type: boolean
+        downloadUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - unlocked
+        - downloadUrl
+        - expiresAt
+
+    Dashboard:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        tasksThisMonth:
+          type: integer
+        totalTasks:
+          type: integer
+        walletBalance:
+          type: number
+        subscription:
+          type: ["string", "null"]
+        recentTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        moneySaved:
+          type: number
+      required:
+        - user
+        - tasksThisMonth
+        - totalTasks
+        - walletBalance
+        - recentTasks
+        - moneySaved
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        subscription:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - createdAt
+
+    PlatformStats:
+      type: object
+      properties:
+        pdfsProcessed:
+          type: integer
+        usersServed:
+          type: integer
+        toolsAvailable:
+          type: integer
+        uptimePercent:
+          type: number
+      required:
+        - pdfsProcessed
+        - usersServed
+        - toolsAvailable
+        - uptimePercent
