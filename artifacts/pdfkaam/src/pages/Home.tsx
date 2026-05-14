@@ -1,12 +1,12 @@
-import React from "react";
 import { Link } from "wouter";
 import { UploadZone } from "../components/UploadZone";
 import { ToolCard } from "../components/ToolCard";
+import { AdBanner } from "../components/AdBanner";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { useListTools } from "@workspace/api-client-react";
-import { Shield, CheckCircle2, Clock, Zap, ArrowRight } from "lucide-react";
+import { CheckCircle2, Clock, Zap, ArrowRight } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
 
 export default function Home() {
@@ -59,9 +59,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Ad Placeholder */}
-      <div className="w-full max-w-[728px] h-[90px] mx-auto bg-muted border border-dashed rounded-lg flex items-center justify-center text-muted-foreground text-sm font-mono my-8">
-        Advertisement (728x90)
+      {/* Ad Banner */}
+      <div className="py-6 px-4">
+        <AdBanner size="leaderboard" className="my-2" />
       </div>
 
       {/* Always Free Tools */}
@@ -111,9 +111,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Ad Placeholder */}
-      <div className="w-full max-w-[728px] h-[90px] mx-auto bg-muted border border-dashed rounded-lg flex items-center justify-center text-muted-foreground text-sm font-mono my-4">
-        Advertisement (728x90)
+      {/* Ad Banner */}
+      <div className="py-6 px-4">
+        <AdBanner size="leaderboard" className="my-2" />
       </div>
 
       {/* AI Tools */}
