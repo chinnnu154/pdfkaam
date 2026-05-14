@@ -1,99 +1,14 @@
-import React, { useState } from "react";
 import { useParams } from "wouter";
 import { Link } from "wouter";
-import { useGetTool, useCreateTask, useUnlockTask } from "@workspace/api-client-react";
-import { UploadZone } from "../components/UploadZone";
-import { DownloadModal } from "../components/DownloadModal";
+import { useGetTool } from "@workspace/api-client-react";
+import { ToolProcessor } from "../components/tools/ToolProcessor";
 import { ChevronRight, FileText, Zap, ShieldCheck } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
 import { Badge } from "../components/ui/badge";
-import { useToast } from "../hooks/use-toast";
 
 export default function ToolDetail() {
   const { id } = useParams();
   const { data: tool, isLoading } = useGetTool(id || "");
-  const createTask = useCreateTask();
-  const unlockTask = useUnlockTask();
-  const { toast } = useToast();
-  
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [currentTaskId, setCurrentTaskId] = useState<string | null>(null);
-
-  const handleUpload = async (file: File) => {
-    if (!tool) return;
-    setIsProcessing(true);
-    
-    try {
-      // Simulate network delay for upload
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      const sessionId = localStorage.getItem("session_id") || "guest";
-      
-      // Real API call
-      const task = await createTask.mutateAsync({
-        data: {
-          toolId: tool.id,
-          sessionId,
-          fileName: file.name,
-          fileSize: file.size
-        }
-      });
-      
-      setCurrentTaskId(task.id);
-
-      // Simulate processing time
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Mark that the user has processed files so the beforeunload warning fires
-      localStorage.setItem("has_processed_files", "true");
-
-      setIsProcessing(false);
-
-      if (tool.tier === "basic") {
-        // Free tools download immediately
-        handleDownload(task.id);
-      } else {
-        // Mid/AI tools show modal
-        setShowModal(true);
-      }
-    } catch (error) {
-      setIsProcessing(false);
-      toast({
-        variant: "destructive",
-        title: "Processing Failed",
-        description: "There was an error processing your file. Please try again."
-      });
-    }
-  };
-
-  const handleDownload = (taskId = currentTaskId) => {
-    setShowModal(false);
-    toast({
-      title: "Download Started",
-      description: "Your file is downloading. It will be securely deleted from our servers in 1 hour."
-    });
-    // In reality this would trigger a window.open to the signed URL
-  };
-
-  const handlePay = async () => {
-    if (!currentTaskId) return;
-    
-    // Simulate payment flow
-    toast({ title: "Redirecting to Razorpay..." });
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    try {
-      await unlockTask.mutateAsync({
-        taskId: currentTaskId,
-        data: { method: "payment", paymentId: "mock_pay_" + Date.now() }
-      });
-      
-      handleDownload();
-    } catch (e) {
-      toast({ variant: "destructive", title: "Payment Failed" });
-    }
-  };
 
   if (isLoading) {
     return (
@@ -144,9 +59,9 @@ export default function ToolDetail() {
           </p>
         </div>
 
-        {/* Upload Area */}
+        {/* Tool Processor */}
         <div className="mb-12">
-          <UploadZone onUpload={handleUpload} isProcessing={isProcessing} />
+          <ToolProcessor toolId={tool.id} toolName={tool.name} toolTier={tool.tier} />
         </div>
 
         {/* Trust markers */}
@@ -165,14 +80,6 @@ export default function ToolDetail() {
           </div>
         </div>
       </div>
-
-      <DownloadModal 
-        isOpen={showModal} 
-        tier={tool.tier} 
-        onClose={() => setShowModal(false)}
-        onDownload={handleDownload}
-        onPay={handlePay}
-      />
     </div>
   );
 }

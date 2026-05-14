@@ -76,6 +76,9 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.7.284",
     "react-dropzone": "^15.0.0",
     "uuid": "^14.0.0"
   }

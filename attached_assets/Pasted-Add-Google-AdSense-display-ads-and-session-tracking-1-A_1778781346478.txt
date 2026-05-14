@@ -1,0 +1,149 @@
+Add Google AdSense display ads and session tracking:
+
+1. AD COMPONENTS:
+Create a reusable AdBanner component:
+
+// components/AdBanner.tsx
+'use client'
+import { useEffect } from 'react'
+
+type AdSize = 'leaderboard' | 'rectangle' | 'mobile_banner'
+
+interface AdBannerProps {
+  size: AdSize
+  className?: string
+}
+
+const adDimensions = {
+  leaderboard: { width: 728, height: 90 },   // Desktop header
+  rectangle: { width: 300, height: 250 },      // Sidebar
+  mobile_banner: { width: 320, height: 100 }, // Mobile
+}
+
+export default function AdBanner({ size, className }: AdBannerProps) {
+  useEffect(() => {
+    try {
+      // Push ad when component mounts
+      (window.adsbygoogle = window.adsbygoogle || []).push({})
+    } catch (error) {
+      // AdSense not loaded yet (development)
+    }
+  }, [])
+
+  // Don't show ads to subscribers
+  // const { isSubscriber } = useUser() -- add this check
+
+  return (
+    <div className={`ad-container overflow-hidden ${className}`}>
+      <p className="text-[10px] text-gray-400 text-center mb-1">
+        Advertisement
+      </p>
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block' }}
+        data-ad-client={process.env.NEXT_PUBLIC_ADSENSE_ID}
+        data-ad-slot="YOUR_AD_SLOT_ID"
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  )
+}
+
+2. ADD ADS TO PAGES:
+
+In app/page.tsx (home page), add between sections:
+<AdBanner size="leaderboard" className="my-8 mx-auto max-w-4xl" />
+
+In tool pages, add sidebar:
+<aside className="hidden lg:block w-72 flex-shrink-0">
+  <AdBanner size="rectangle" className="sticky top-24" />
+</aside>
+
+3. ADD ADSENSE SCRIPT TO LAYOUT:
+In app/layout.tsx <head>:
+<script 
+  async 
+  src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_ID}`}
+  crossOrigin="anonymous"
+/>
+
+4. SESSION TRACKING:
+Create lib/session.ts:
+
+import { v4 as uuidv4 } from 'uuid'
+
+export function getSessionId(): string {
+  if (typeof window === 'undefined') return ''
+  
+  let id = localStorage.getItem('pdfkaam_session_id')
+  if (!id) {
+    id = uuidv4()
+    localStorage.setItem('pdfkaam_session_id', id)
+  }
+  return id
+}
+
+export function markFileProcessed() {
+  localStorage.setItem('has_processed_files', 'true')
+}
+
+export function clearSession() {
+  localStorage.removeItem('has_processed_files')
+  // Keep session_id so we can cleanup server-side
+}
+
+export async function cleanupSession() {
+  const sessionId = localStorage.getItem('pdfkaam_session_id')
+  if (!sessionId) return
+  
+  // Use sendBeacon for reliability on page close
+  navigator.sendBeacon(
+    '/api/session/cleanup',
+    JSON.stringify({ sessionId })
+  )
+}
+
+5. DAILY USAGE TRACKING:
+Track how many tasks user has done today:
+
+export function getDailyUsage() {
+  const today = new Date().toDateString()
+  const stored = localStorage.getItem('pdfkaam_daily_usage')
+  if (!stored) return { date: today, tasks: 0 }
+  
+  const usage = JSON.parse(stored)
+  if (usage.date !== today) {
+    // New day, reset
+    const fresh = { date: today, tasks: 0 }
+    localStorage.setItem('pdfkaam_daily_usage', JSON.stringify(fresh))
+    return fresh
+  }
+  return usage
+}
+
+export function incrementDailyUsage() {
+  const usage = getDailyUsage()
+  usage.tasks += 1
+  localStorage.setItem('pdfkaam_daily_usage', JSON.stringify(usage))
+}
+
+6. GOOGLE ANALYTICS:
+In app/layout.tsx, add GA tracking:
+<script async 
+  src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+/>
+<script dangerouslySetInnerHTML={{
+  __html: `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
+  `
+}} />
+
+Track important events:
+- tool_used: when user starts a task
+- ad_watched: when user watches an ad
+- payment_made: when user pays ₹29
+- subscription_started: when user subscribes

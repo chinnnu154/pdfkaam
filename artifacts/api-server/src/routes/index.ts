@@ -4,6 +4,7 @@ import sessionsRouter from "./sessions";
 import toolsRouter from "./tools";
 import tasksRouter from "./tasks";
 import dashboardRouter from "./dashboard";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(sessionsRouter);
 router.use(toolsRouter);
 router.use(tasksRouter);
 router.use(dashboardRouter);
+router.use(aiRouter);
 
 export default router;
