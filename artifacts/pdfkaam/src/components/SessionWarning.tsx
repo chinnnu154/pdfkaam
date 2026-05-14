@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { AlertCircle, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { AlertTriangle, X } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "./ui/button";
 
@@ -7,8 +7,9 @@ export function SessionWarning() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const warned = localStorage.getItem("warned_about_data_deletion");
-    if (!warned) {
+    // Show banner fresh in every new browser session, but hide if dismissed this session
+    const warnedThisSession = sessionStorage.getItem("guest_warned");
+    if (!warnedThisSession) {
       setShow(true);
     }
   }, []);
@@ -16,35 +17,55 @@ export function SessionWarning() {
   if (!show) return null;
 
   const handleDismiss = () => {
-    localStorage.setItem("warned_about_data_deletion", "true");
+    sessionStorage.setItem("guest_warned", "true");
     setShow(false);
   };
 
   return (
-    <div className="bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 px-4 py-3 relative border-b border-amber-200 dark:border-amber-900/50">
+    <div
+      className="relative z-50 bg-amber-50 border-b border-amber-300 px-4 py-3"
+      data-testid="guest-warning-banner"
+    >
       <div className="container mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pr-8">
-        <div className="flex items-start sm:items-center gap-2 text-sm font-medium">
-          <AlertCircle className="w-4 h-4 mt-0.5 sm:mt-0 flex-shrink-0" />
-          <span>
-            You are browsing as a guest. Files you process will be permanently deleted when you leave this page.
-          </span>
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-900 leading-snug">
+            <span className="font-semibold">You're browsing as a guest.</span>{" "}
+            Any files you upload or process will be permanently deleted when you
+            close this tab or leave the website. We are not responsible for any
+            data loss for guest users.
+          </p>
         </div>
-        <div className="flex items-center gap-2 ml-6 sm:ml-0">
+
+        <div className="flex items-center gap-2 ml-8 sm:ml-0 flex-shrink-0">
           <Link href="/signup">
-            <Button size="sm" variant="default" className="bg-amber-600 hover:bg-amber-700 text-white h-8 text-xs px-3">
-              Sign Up Free
+            <Button
+              size="sm"
+              className="bg-amber-600 hover:bg-amber-700 text-white h-8 text-xs px-3 whitespace-nowrap"
+              data-testid="banner-signup-btn"
+            >
+              Sign Up Free — Save Your Files
             </Button>
           </Link>
-          <Button size="sm" variant="outline" onClick={handleDismiss} className="h-8 text-xs px-3 border-amber-300 bg-transparent hover:bg-amber-200 text-amber-900">
-            Continue as Guest
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleDismiss}
+            className="h-8 text-xs px-3 border-amber-400 bg-transparent hover:bg-amber-100 text-amber-900 whitespace-nowrap"
+            data-testid="banner-continue-guest-btn"
+          >
+            I Understand, Continue as Guest
           </Button>
         </div>
       </div>
-      <button 
+
+      <button
         onClick={handleDismiss}
-        className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-amber-200 rounded-md transition-colors"
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-amber-200 rounded transition-colors"
+        aria-label="Dismiss warning"
+        data-testid="banner-dismiss-btn"
       >
-        <X className="w-4 h-4" />
+        <X className="w-4 h-4 text-amber-700" />
       </button>
     </div>
   );

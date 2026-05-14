@@ -41,12 +41,15 @@ export default function ToolDetail() {
       });
       
       setCurrentTaskId(task.id);
-      
+
       // Simulate processing time
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
+      // Mark that the user has processed files so the beforeunload warning fires
+      localStorage.setItem("has_processed_files", "true");
+
       setIsProcessing(false);
-      
+
       if (tool.tier === "basic") {
         // Free tools download immediately
         handleDownload(task.id);

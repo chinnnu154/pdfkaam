@@ -1,0 +1,70 @@
+Add the complete anonymous user data management system:
+
+1. WARNING BANNER COMPONENT:
+Create a component called GuestWarningBanner that:
+- Shows at the very top of every page for non-logged-in users
+- Yellow/amber background with warning icon
+- Text: "You're browsing as a guest. Any files you upload or 
+  process will be permanently deleted when you close this tab 
+  or leave the website. We are not responsible for any data 
+  loss for guest users."
+- Two buttons: 
+  [Sign Up Free — Save Your Files] [I Understand, Continue as Guest]
+- When "Continue as Guest" clicked: hide banner, save 
+  'guest_warned' = true in localStorage
+- If 'guest_warned' already true: don't show banner again 
+  in same session
+- Show it again in new session (new tab)
+
+2. BROWSER EXIT WARNING:
+Add to the main layout for non-logged-in users:
+useEffect(() => {
+  const handleBeforeUnload = (e) => {
+    const hasProcessedFiles = localStorage.getItem('has_processed_files')
+    if (hasProcessedFiles === 'true') {
+      e.preventDefault()
+      e.returnValue = 'Your processed files will be deleted if you leave. 
+                       Sign up free to save them!'
+      return e.returnValue
+    }
+  }
+  window.addEventListener('beforeunload', handleBeforeUnload)
+  return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+}, [])
+
+Set 'has_processed_files' = true in localStorage 
+whenever any task completes.
+
+3. SESSION CLEANUP API:
+Create /api/session/cleanup route:
+- Accepts: { sessionId: string }
+- Deletes all records from 'tasks' table where session_id matches
+- Deletes all files from Supabase storage in folder 
+  named after sessionId
+- Returns: { success: true }
+
+Call this API:
+- On beforeunload event (sendBeacon for reliability)
+- After user logs in (merge session to account)
+
+Use navigator.sendBeacon for reliability:
+const handleBeforeUnload = () => {
+  const sessionId = localStorage.getItem('pdfkaam_session')
+  if (sessionId && !isLoggedIn) {
+    navigator.sendBeacon('/api/session/cleanup', 
+      JSON.stringify({ sessionId }))
+  }
+}
+
+4. PRIVACY NOTICE in footer:
+Add a small notice:
+"Guest users: All your files are automatically deleted 
+when you close this tab. Sign up free to keep your files 
+for 30 days."
+
+5. SUPABASE AUTO-CLEANUP:
+Add a note that we need a Supabase cron job (pg_cron) 
+that runs every hour:
+DELETE FROM temp_files WHERE expires_at < NOW();
+-- This cleans up any files not caught by the beforeunload event
+-- (e.g., if browser crashed or internet disconnected)
