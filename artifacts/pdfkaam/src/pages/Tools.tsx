@@ -1,12 +1,17 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useListTools } from "@workspace/api-client-react";
 import { ToolCard } from "../components/ToolCard";
 import { Input } from "../components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Search } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
+import { useSeoMeta } from "../hooks/useSeoMeta";
 
 export default function Tools() {
+  useSeoMeta({
+    title: "All PDF Tools — Merge, Split, Compress, Convert & AI",
+    description: "Browse all 25 free and premium PDF tools. Merge PDFs, compress files, split documents, convert to Word, and use AI to chat with your PDFs.",
+  });
   const { data: tools, isLoading } = useListTools();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");

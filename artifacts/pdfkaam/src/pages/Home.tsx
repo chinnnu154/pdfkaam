@@ -8,8 +8,13 @@ import { Badge } from "../components/ui/badge";
 import { useListTools } from "@workspace/api-client-react";
 import { CheckCircle2, Clock, Zap, ArrowRight } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
+import { useSeoMeta } from "../hooks/useSeoMeta";
 
 export default function Home() {
+  useSeoMeta({
+    title: "Free PDF Tools for India — Merge, Compress, Convert",
+    description: "Edit, merge, compress, split and convert PDFs online for free. No signup required. AI-powered PDF tools made for India. Works on mobile.",
+  });
   const { data: tools, isLoading } = useListTools();
 
   const handleQuickUpload = (file: File) => {
