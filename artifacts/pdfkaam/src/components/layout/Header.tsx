@@ -19,23 +19,25 @@ import {
   X,
   Wrench,
   Tag,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { useTheme } from "../../hooks/useTheme";
 import { useToast } from "../../hooks/use-toast";
 
 export function Header() {
   const { user, isLoggedIn, loading, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location] = useLocation();
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [location]);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -50,6 +52,18 @@ export function Header() {
   const initials = user?.name
     ? user.name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
     : "U";
+
+  const ThemeToggle = ({ className = "" }: { className?: string }) => (
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle dark mode"
+      className={`p-2 rounded-lg hover:bg-muted transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center ${className}`}
+    >
+      {theme === "dark"
+        ? <Sun className="w-4 h-4 text-yellow-400" />
+        : <Moon className="w-4 h-4 text-muted-foreground" />}
+    </button>
+  );
 
   return (
     <>
@@ -72,7 +86,10 @@ export function Header() {
           </nav>
 
           {/* Right section */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Dark mode toggle — always visible */}
+            <ThemeToggle />
+
             <div className="hidden sm:block">
               <LanguageSelector />
             </div>
@@ -130,7 +147,7 @@ export function Header() {
 
             {/* Hamburger — mobile */}
             <button
-              className="md:hidden p-2 rounded-md hover:bg-muted transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="sm:hidden p-2 rounded-md hover:bg-muted transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
             >
@@ -142,14 +159,10 @@ export function Header() {
 
       {/* Mobile slide-down menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-40 sm:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-
-          {/* Drawer */}
           <nav className="absolute top-16 left-0 right-0 bg-background border-b shadow-xl">
             <div className="container mx-auto px-4 py-4 space-y-1">
-              {/* Nav links */}
               <Link href="/tools" className="flex items-center gap-3 px-3 py-3.5 rounded-lg hover:bg-muted text-sm font-medium min-h-[44px]">
                 <Wrench className="w-4 h-4 text-muted-foreground" /> Tools
               </Link>
@@ -159,7 +172,6 @@ export function Header() {
 
               <div className="border-t my-3" />
 
-              {/* Auth */}
               {loading ? (
                 <div className="h-11 bg-muted animate-pulse rounded-lg" />
               ) : isLoggedIn && user ? (
@@ -189,9 +201,12 @@ export function Header() {
                 </div>
               )}
 
-              {/* Language selector in mobile menu */}
-              <div className="border-t pt-3 mt-3">
+              <div className="border-t pt-3 mt-3 flex items-center justify-between">
                 <LanguageSelector />
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <ThemeToggle />
+                  <span>{theme === "dark" ? "Dark" : "Light"} mode</span>
+                </div>
               </div>
             </div>
           </nav>
