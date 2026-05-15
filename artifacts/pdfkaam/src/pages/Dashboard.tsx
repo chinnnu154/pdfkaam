@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "wouter";
+import { useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { useGetDashboard } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
 import { Button } from "../components/ui/button";
@@ -8,12 +8,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Wallet, CheckCircle2, AlertCircle, Download, CreditCard, Crown, ArrowRight } from "lucide-react";
 import { Skeleton } from "../components/ui/skeleton";
 import { format } from "date-fns";
+import { useAuth } from "../hooks/useAuth";
 
 export default function Dashboard() {
-  // Using the hook - in reality this requires auth, but we assume the API mock handles it or we show UI anyway
+  const { isLoggedIn, loading: authLoading } = useAuth();
+  const [, navigate] = useLocation();
   const { data: dashboard, isLoading } = useGetDashboard();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!authLoading && !isLoggedIn) {
+      navigate("/login");
+    }
+  }, [authLoading, isLoggedIn, navigate]);
+
+  if (authLoading || isLoading) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-6xl space-y-6">
         <Skeleton className="h-10 w-48 mb-8" />
@@ -27,15 +35,16 @@ export default function Dashboard() {
     );
   }
 
-  // Fallback data if API fails or user not logged in
-  const data = dashboard || {
+  if (!isLoggedIn) return null;
+
+  const data = dashboard ?? {
     user: { name: "User", email: "user@example.com", id: "1", createdAt: new Date().toISOString() },
-    tasksThisMonth: 12,
-    totalTasks: 45,
-    walletBalance: 145,
+    tasksThisMonth: 0,
+    totalTasks: 0,
+    walletBalance: 0,
     subscription: null,
     recentTasks: [],
-    moneySaved: 348
+    moneySaved: 0,
   };
 
   return (
@@ -47,10 +56,10 @@ export default function Dashboard() {
               <h1 className="text-3xl font-bold tracking-tight text-foreground">Hello, {data.user.name}</h1>
               <p className="text-muted-foreground mt-1">Welcome back to your workspace</p>
             </div>
-            
+
             {data.subscription === "pro" || data.subscription === "lifetime" ? (
               <Badge variant="outline" className="px-4 py-1.5 bg-primary/10 text-primary border-primary/20 flex items-center gap-2 text-sm w-fit">
-                <Crown className="w-4 h-4" /> 
+                <Crown className="w-4 h-4" />
                 {data.subscription === "lifetime" ? "Lifetime Member" : "Pro Plan Active"}
               </Badge>
             ) : (
@@ -83,7 +92,7 @@ export default function Dashboard() {
               </Button>
             </CardContent>
           </Card>
-          
+
           <Card className="shadow-md">
             <CardContent className="p-6 flex flex-col justify-between h-full">
               <div className="flex justify-between items-start mb-4">
@@ -136,9 +145,7 @@ export default function Dashboard() {
                 <TableBody>
                   {data.recentTasks.map((task) => (
                     <TableRow key={task.id} className="hover:bg-muted/30">
-                      <TableCell className="font-medium truncate max-w-[300px]">
-                        {task.fileName}
-                      </TableCell>
+                      <TableCell className="font-medium truncate max-w-[300px]">{task.fileName}</TableCell>
                       <TableCell>
                         <Badge variant="secondary" className="font-normal">{task.toolName}</Badge>
                       </TableCell>

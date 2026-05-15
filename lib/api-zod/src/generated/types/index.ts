@@ -6,13 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./authResponse";
 export * from "./dashboard";
 export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./listTasksParams";
+export * from "./loginInput";
 export * from "./platformStats";
 export * from "./session";
 export * from "./sessionInput";
+export * from "./signupInput";
 export * from "./successResponse";
 export * from "./task";
 export * from "./taskInput";

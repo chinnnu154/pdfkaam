@@ -8,6 +8,54 @@
 import * as zod from "zod";
 
 /**
+ * @summary Create a new user account
+ */
+export const SignupBody = zod.object({
+  name: zod.string(),
+  email: zod.string(),
+  password: zod.string(),
+});
+
+/**
+ * @summary Log in with email and password
+ */
+export const LoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    email: zod.string(),
+    subscription: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
+ * @summary Destroy session and log out
+ */
+export const LogoutResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Return the currently logged-in user
+ */
+export const GetMeResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    email: zod.string(),
+    subscription: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  }),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */

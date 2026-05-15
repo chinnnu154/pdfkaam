@@ -1,0 +1,72 @@
+Final touches before deployment:
+
+1. MOBILE OPTIMIZATION:
+- Test every page on 375px width (iPhone SE)
+- Hamburger menu works on mobile
+- Download modal is scrollable on small screens
+- File upload works on mobile (tap to upload)
+- Ad banners use responsive sizes
+- Touch-friendly buttons (min 44px height)
+
+2. PERFORMANCE:
+- Add loading.tsx for each page
+- Add error.tsx for error handling
+- Lazy load ad components
+- Optimize images with next/image
+- Add metadata to all pages for SEO
+
+3. SEO METADATA:
+Add to each page:
+export const metadata = {
+  title: 'Merge PDF Free Online - PDFKaam',
+  description: 'Merge multiple PDFs into one file for free. 
+    No signup required. Works on mobile. Made for India.',
+  keywords: 'merge pdf free, combine pdf online india, pdf joiner',
+  openGraph: {
+    title: 'Merge PDF Free — PDFKaam',
+    description: 'Merge PDFs for free. No signup needed.',
+    url: 'https://yoursite.in/tools/merge',
+    siteName: 'PDFKaam',
+    images: [{ url: '/og-merge.png' }],
+  }
+}
+
+4. LEGAL PAGES:
+Create /privacy-policy page with:
+- What data we collect
+- How long we store it
+- Guest users data policy (deleted on exit)
+- Contact information
+
+Create /terms page with:
+- Usage terms
+- No illegal document use
+- Guest data disclaimer
+- Payment terms
+
+5. ERROR HANDLING:
+- File too large: show clear message with size limit
+- AI timeout: "AI is busy, please try again in a moment"
+- Payment failed: clear error with retry option
+- Upload failed: retry button
+
+6. ENVIRONMENT VARIABLES (.env.local):
+Create this file with placeholders:
+NEXT_PUBLIC_SUPABASE_URL=your_value_here
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_value_here
+SUPABASE_SERVICE_KEY=your_value_here
+OPENROUTER_API_KEY=your_value_here
+NEXT_PUBLIC_RAZORPAY_KEY_ID=your_value_here
+RAZORPAY_KEY_SECRET=your_value_here
+NEXT_PUBLIC_ADSENSE_ID=ca-pub-your_id_here
+NEXT_PUBLIC_GA_ID=G-your_id_here
+NEXT_PUBLIC_APP_URL=https://yoursite.in
+
+7. GITHUB EXPORT:
+- Make sure all files are saved
+- Create .gitignore:
+  .env.local
+  node_modules/
+  .next/
+  *.log
+- Export to GitHub repository

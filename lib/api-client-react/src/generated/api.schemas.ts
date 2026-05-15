@@ -5,6 +5,30 @@
  * PDFKaam API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  /** @nullable */
+  subscription?: string | null;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  user: UserProfile;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -107,15 +131,6 @@ export interface UnlockResult {
   unlocked: boolean;
   downloadUrl: string;
   expiresAt: string;
-}
-
-export interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  /** @nullable */
-  subscription?: string | null;
-  createdAt: string;
 }
 
 export interface Dashboard {
